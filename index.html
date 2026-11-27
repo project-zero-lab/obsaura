@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Obsaura — a free nature journal. Log sightings with photos or sketches, save your session as a file, pick up where you left off.">
+<meta name="theme-color" content="#113d24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 4C11 4 6 8.5 5 17C8.5 14.5 12.5 13 17 13C15.5 16.5 11.5 19 6 19.5C13.5 21 20 15.5 19 4Z' fill='%2322844e'/%3E%3C/svg%3E">
+<title>Obsaura — Nature Journal &amp; Field Guide</title>
+<style>
+  :root {
+    /* Calm Forest & Cream Palette */
+    --bg: #f4f7f2;
+    --surface: #ffffff;
+    --surface-soft: #f8fbf7;
+    --ink: #16241b;
+    --muted: #4f6356;
+    --border: #d6e2d4;
+    --shadow: 0 6px 20px rgba(18, 48, 29, 0.07);
+    --shadow-md: 0 10px 28px rgba(15, 42, 24, 0.12);
+
+    /* Primary Forest Brand */
+    --forest-900: #113d24;
+    --forest-800: #165331;
+    --forest-700: #1b6b3f;
+    --forest-600: #22844e;
+    --forest-100: #e5f5ec;
+
+    /* 5 Color-Coded Guided Field Question Tokens (Q1 - Q5) */
+    --q1-bg: #e8f6ee; --q1-bd: #86efac; --q1-tx: #14532d; --q1-badge: #15803d;
+    --q2-bg: #fef7e6; --q2-bd: #fcd34d; --q2-tx: #92400e; --q2-badge: #b45309;
+    --q3-bg: #eef2ff; --q3-bd: #a5b4fc; --q3-tx: #3730a3; --q3-badge: #4338ca;
+    --q4-bg: #f0fdfa; --q4-bd: #5eead4; --q4-tx: #115e59; --q4-badge: #0f766e;
+    --q5-bg: #fff1f2; --q5-bd: #fda4af; --q5-tx: #9f1239; --q5-badge: #be123c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+
+  /* ================= STICKY HEADER ================= */
+  header {
+    background: linear-gradient(135deg, var(--forest-900) 0%, var(--forest-800) 60%, var(--forest-700) 100%);
+    color: #ffffff;
+    padding: 12px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 4px 16px rgba(17, 61, 36, 0.22);
+  }
+
+  .header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-text span {
+    display: block;
+    font-size: 0.72rem;
+    color: #cde8d6;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-download {
+    background: #facc15;
+    color: #113820;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    transition: transform 0.14s ease, background 0.14s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-download:hover { background: #fde047; }
+  .btn-download:active { transform: scale(0.96); }
+
+  /* ================= MAIN SINGLE-PAGE CONTAINER ================= */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+  }
+
+  /* Backup Reminder Strip */
+  .offline-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #e7f6ed;
+    border: 1px solid #bce3ca;
+    color: var(--forest-900);
+    padding: 8px 13px;
+    border-radius: 14px;
+    font-size: 0.78rem;
+    margin-bottom: 12px;
+  }
+
+  .offline-strip strong { font-weight: 800; }
+
+  .link-save-inline {
+    background: none;
+    border: none;
+    color: var(--forest-700);
+    font-weight: 800;
+    text-decoration: underline;
+    font-size: 0.78rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* ================= 1. STUDENT PROFILE SWITCHER ================= */
+  .profiles-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 12px;
+    scrollbar-width: none;
+  }
+  .profiles-strip::-webkit-scrollbar { display: none; }
+
+  .profile-pill {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    padding: 6px 13px 6px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .profile-pill.active {
+    border-color: var(--forest-600);
+    background: var(--forest-100);
+    box-shadow: 0 4px 12px rgba(34, 132, 78, 0.15);
+  }
+
+  .pill-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    color: #fff;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .pill-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pill-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+
+  .pill-count {
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: var(--border);
+    color: var(--muted);
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+
+  .profile-pill.active .pill-count {
+    background: var(--forest-600);
+    color: #fff;
+  }
+
+  .btn-new-student {
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 2px dashed #6cc095;
+    background: #edf8f1;
+    color: var(--forest-800);
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  /* ================= 2. ACTIVE STUDENT PROFILE CARD & INLINE DRAWER ================= */
+  .student-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .student-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .student-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .student-photo-box {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .student-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-cam-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: rgba(17, 61, 36, 0.88);
+    color: #fff;
+    font-size: 11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #fff;
+  }
+
+  .student-details {
+    min-width: 0;
+  }
+
+
+  .student-details h2 {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .student-details p {
+    font-size: 0.84rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-toggle-profile-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    color: var(--forest-800);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+
+  .student-stats {
+    text-align: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 16px;
+    flex-shrink: 0;
+  }
+
+  .stat-number {
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: var(--forest-600);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    font-weight: 800;
+    margin-top: 3px;
+  }
+
+  /* Inline Profile Photo & Details Drawer (No Modal Needed!) */
+  .inline-profile-drawer {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--border);
+    background: var(--surface-soft);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .inline-profile-drawer.open {
+    display: block;
+  }
+
+  .drawer-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .drawer-title-row h4 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--forest-900);
+  }
+
+  .profile-edit-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .photo-upload-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .prof-preview-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #15803d;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .prof-preview-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .badge-grid {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+  }
+
+  .badge-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-size: 19px;
+    cursor: pointer;
+  }
+
+  .badge-btn.selected {
+    border-color: var(--forest-600);
+    background: #dcfce7;
+  }
+
+  .drawer-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* ================= 3. INLINE "LOG NEW FIELD SIGHTING" COMPOSER CARD ================= */
+  .composer-card {
+    background: var(--surface);
+    border-radius: 22px;
+    border: 1.5px solid #bfe0cb;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .composer-header {
+    background: linear-gradient(90deg, #e7f6ed 0%, #f3faf5 100%);
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #d5ebd9;
+  }
+
+  .composer-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .composer-plus-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--forest-600);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .composer-header h3 {
+    font-family: Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--forest-900);
+  }
+
+  .composer-header span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .btn-collapse-composer {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: var(--forest-800);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+
+  .composer-body {
+    padding: 15px;
+  }
+
+  .composer-body.collapsed {
+    display: none;
+  }
+
+  /* Visual Mode Tabs inside Composer */
+  .media-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .media-tab {
+    border: none;
+    background: transparent;
+    padding: 9px 6px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .media-tab.active {
+    background: var(--surface);
+    color: var(--forest-800);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  .media-panel { display: none; margin-bottom: 12px; }
+  .media-panel.active { display: block; }
+
+  .upload-zone {
+    border: 2px dashed #74c69d;
+    background: #f0fdf4;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .preview-img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 8px;
+    display: none;
+  }
+
+  /* Touch/Mouse Sketch Pad */
+  .sketch-pad-wrap {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fffef9;
+  }
+
+  .sketch-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .color-swatches {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #cbd5e1;
+    cursor: pointer;
+  }
+
+  .swatch.active {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .btn-clear-pad {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #fieldCanvas {
+    display: block;
+    width: 100%;
+    height: 185px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .auto-art-note {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: var(--forest-800);
+    padding: 11px 12px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  /* Guided Q1-Q5 Form Cards */
+  .form-q-card {
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .form-q-card.fq1 { background: var(--q1-bg); border-color: var(--q1-bd); }
+  .form-q-card.fq2 { background: var(--q2-bg); border-color: var(--q2-bd); }
+  .form-q-card.fq3 { background: var(--q3-bg); border-color: var(--q3-bd); }
+  .form-q-card.fq4 { background: var(--q4-bg); border-color: var(--q4-bd); }
+  .form-q-card.fq5 { background: var(--q5-bg); border-color: var(--q5-bd); }
+
+  .form-q-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .fq1 .form-q-label { color: var(--q1-tx); }
+  .fq2 .form-q-label { color: var(--q2-tx); }
+  .fq3 .form-q-label { color: var(--q3-tx); }
+  .fq4 .form-q-label { color: var(--q4-tx); }
+  .fq5 .form-q-label { color: var(--q5-tx); }
+
+  .q-num {
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #fff;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+
+  .fq1 .q-num { background: var(--q1-badge); }
+  .fq2 .q-num { background: var(--q2-badge); }
+  .fq3 .q-num { background: var(--q3-badge); }
+  .fq4 .q-num { background: var(--q4-badge); }
+  .fq5 .q-num { background: var(--q5-badge); }
+
+  .form-pair-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 520px) {
+    .form-pair-grid { grid-template-columns: 1fr 1fr; }
+    .form-pair-grid .form-q-card { margin-bottom: 10px; }
+  }
+
+  /* 16px font-size prevents iOS Safari automatic zoom on focus */
+  input[type="text"],
+  input[type="datetime-local"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid rgba(0, 0, 0, 0.14);
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--forest-600);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--forest-600), var(--forest-800));
+    color: #fff;
+    font-size: 0.98rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(22, 101, 52, 0.25);
+    transition: transform 0.14s ease;
+  }
+
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ================= 4. FIELD SIGHTINGS FEED ================= */
+  .feed-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 2px;
+  }
+
+  .feed-header h3 {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+
+
+  .cards-grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .obs-card {
+    background: var(--surface);
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .card-media {
+    width: 100%;
+    height: 230px;
+    background: #e4ede3;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .media-type-pill {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    background: rgba(17, 36, 23, 0.76);
+    color: #f0fdf4;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Two-Tap Inline Delete Button (Zero Confirm Popups!) */
+  .btn-delete-inline {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn-delete-inline.armed {
+    background: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45);
+  }
+
+  .card-worksheet {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .q-block {
+    border-radius: 14px;
+    padding: 10px 13px;
+    border: 1px solid transparent;
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+
+  .q-prompt {
+    font-size: 0.73rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .q-answer {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .q1-box { background: var(--q1-bg); border-color: var(--q1-bd); color: var(--q1-tx); }
+  .q1-box .q-num { background: var(--q1-badge); }
+  .q1-box .q-answer { font-family: Georgia, "Times New Roman", serif; font-size: 1.28rem; font-weight: 700; }
+
+  .q-pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 480px) {
+    .q-pair { grid-template-columns: 1fr 1fr; }
+  }
+
+  .q2-box { background: var(--q2-bg); border-color: var(--q2-bd); color: var(--q2-tx); }
+  .q2-box .q-num { background: var(--q2-badge); }
+  .q2-box .q-answer { font-size: 0.88rem; }
+
+  .q3-box { background: var(--q3-bg); border-color: var(--q3-bd); color: var(--q3-tx); }
+  .q3-box .q-num { background: var(--q3-badge); }
+  .q3-box .q-answer { font-size: 0.9rem; }
+
+  .q4-box { background: var(--q4-bg); border-color: var(--q4-bd); color: var(--q4-tx); border-left-width: 4px; }
+  .q4-box .q-num { background: var(--q4-badge); }
+  .q4-box .q-answer { font-weight: 500; font-size: 0.93rem; }
+
+  .q5-box { background: var(--q5-bg); border-color: var(--q5-bd); color: var(--q5-tx); }
+  .q5-box .q-num { background: var(--q5-badge); }
+  .q5-box .q-answer { font-size: 0.89rem; }
+
+  .empty-box {
+    text-align: center;
+    padding: 36px 20px;
+    background: var(--surface);
+    border-radius: 22px;
+    border: 2px dashed var(--border);
+    color: var(--muted);
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--forest-900);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 90;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; }
+
+  /* ================= OBSAURA ADDITIONS ================= */
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  .btn-load {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-load:hover { background: rgba(255, 255, 255, 0.26); }
+
+  .btn-download.dirty { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 3px 10px rgba(0,0,0,.22), 0 0 0 0 rgba(250,204,21,.6); }
+    50% { box-shadow: 0 3px 10px rgba(0,0,0,.22), 0 0 0 8px rgba(250,204,21,0); }
+  }
+
+  @media (max-width: 480px) {
+    .btn-label-long { display: none; }
+    .brand-text span { display: none; }
+  }
+
+  /* Save-status strip */
+  .offline-strip.state-dirty { background: #fff7e0; border-color: #f3d98a; color: #7a4b00; }
+  .offline-strip.state-saved { background: #e7f6ed; border-color: #bce3ca; }
+  .offline-strip.state-empty { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+
+  /* Welcome / onboarding */
+  .welcome {
+    background: var(--surface);
+    border: 1.5px solid #bfe0cb;
+    border-radius: 22px;
+    padding: 26px 20px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 20px;
+  }
+  .welcome h2 { font-family: Georgia, serif; font-size: 1.5rem; color: var(--forest-900); margin-bottom: 6px; }
+  .welcome p { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+  .welcome-actions { display: grid; gap: 10px; max-width: 420px; margin: 0 auto; }
+  .btn-ghost-link { background: none; border: none; color: var(--forest-700); font-weight: 800; text-decoration: underline; cursor: pointer; font-size: 0.85rem; }
+
+  .btn-danger-text {
+    background: none; border: none; color: #be123c; font-weight: 800;
+    font-size: 0.78rem; cursor: pointer; padding: 6px 4px;
+  }
+  .btn-danger-text.armed { background: #dc2626; color: #fff; border-radius: 99px; padding: 6px 12px; }
+
+  .drop-overlay {
+    position: fixed; inset: 0; background: rgba(17, 61, 36, 0.82); color: #fff;
+    display: none; place-items: center; font-size: 1.3rem; font-weight: 800;
+    z-index: 100; text-align: center; padding: 20px;
+  }
+  .drop-overlay.show { display: grid; }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 0.74rem; margin-top: 26px; }
+  [hidden] { display: none !important; }
+
+  .btn-edit-inline {
+    position: absolute; top: 10px; left: 12px; border: none; border-radius: 999px;
+    padding: 6px 12px; font-size: 0.75rem; font-weight: 800;
+    background: rgba(15, 23, 42, 0.72); color: #fff; cursor: pointer;
+  }
+  .student-details h2, .student-details p { white-space: normal; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M19 4C11 4 6 8.5 5 17C8.5 14.5 12.5 13 17 13C15.5 16.5 11.5 19 6 19.5C13.5 21 20 15.5 19 4Z" fill="#86efac"></path>
+          <path d="M5 19.5C7 15 11 11.5 16.5 8.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Obsaura</h1>
+        <span>Observe • Record • Return</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-load" onclick="pickSessionFile()" title="Load a saved log (.json)" aria-label="Load a saved log">📂 <span class="btn-label-long">Load Log</span></button>
+      <button type="button" class="btn-download" id="btnSave" onclick="saveSession()" title="Save your log as a .json file" aria-label="Save session">💾 <span class="btn-label-long">Save Session</span></button>
+    </div>
+  </div>
+</header>
+
+<input type="file" id="sessionFile" accept=".json,application/json" hidden onchange="handleSessionFile(event)">
+
+<main class="container">
+  <div class="offline-strip" id="statusStrip"></div>
+
+  <!-- Onboarding (shown only when there are no profiles yet) -->
+  <section class="welcome" id="welcome" hidden>
+    <h2>🌿 Obsaura</h2>
+    <p>Log what you see in nature. Save it as a file. Pick up where you left off.</p>
+    <form class="welcome-actions" onsubmit="handleFirstProfile(event)">
+      <input type="text" id="firstName" placeholder="Your name" required maxlength="60" autocomplete="name">
+      <button type="submit" class="btn-primary">Start My Journal</button>
+      <button type="button" class="btn-secondary" onclick="pickSessionFile()">📂 Load a saved log</button>
+      <button type="button" class="btn-ghost-link" onclick="loadDemo()">or try with demo data</button>
+    </form>
+  </section>
+
+  <div class="profiles-strip" id="profilesStrip"></div>
+  <section class="student-card" id="studentBanner"></section>
+
+  <section class="composer-card" id="composerCard">
+    <div class="composer-header" onclick="toggleComposer()">
+      <div class="composer-header-left">
+        <div class="composer-plus-icon" id="composerToggleIcon">−</div>
+        <div>
+          <h3 id="composerTitle">Log New Field Sighting</h3>
+        </div>
+      </div>
+      <button type="button" class="btn-collapse-composer" id="composerToggleText">Hide Form</button>
+    </div>
+
+    <div class="composer-body" id="composerBody">
+      <form id="entryForm" onsubmit="handleSaveEntry(event)">
+        <div class="media-tabs">
+          <button type="button" class="media-tab active" data-mode="auto" onclick="setMediaMode('auto')">🎨 Auto Drawing</button>
+          <button type="button" class="media-tab" data-mode="photo" onclick="setMediaMode('photo')">📸 Add Photo</button>
+          <button type="button" class="media-tab" data-mode="sketch" onclick="setMediaMode('sketch')">✏️ Sketch Pad</button>
+        </div>
+
+        <div class="media-panel active" id="panel-auto">
+          <div class="auto-art-note">
+            A picture matched to the kind of species. Use a photo or sketch for the real thing.
+          </div>
+        </div>
+
+        <div class="media-panel" id="panel-photo">
+          <div class="upload-zone">
+            <div id="photoPrompt">
+              <strong>📸 Tap to choose a photo or use camera</strong><br>
+              <small style="color:var(--muted)">Compressed &amp; stored inside your saved log</small>
+            </div>
+            <input type="file" id="entryPhotoInput" accept="image/*" onchange="handleEntryPhotoSelect(event)">
+            <img id="entryPhotoPreview" class="preview-img" alt="Species photo preview">
+          </div>
+        </div>
+
+        <div class="media-panel" id="panel-sketch">
+          <div class="sketch-pad-wrap">
+            <div class="sketch-toolbar">
+              <div class="color-swatches" id="swatchGroup">
+                <button type="button" class="swatch active" style="background:#16241b" data-color="#16241b" aria-label="Charcoal"></button>
+                <button type="button" class="swatch" style="background:#15803d" data-color="#15803d" aria-label="Forest Green"></button>
+                <button type="button" class="swatch" style="background:#0284c7" data-color="#0284c7" aria-label="Sky Blue"></button>
+                <button type="button" class="swatch" style="background:#d97706" data-color="#d97706" aria-label="Amber"></button>
+                <button type="button" class="swatch" style="background:#dc2626" data-color="#dc2626" aria-label="Crimson"></button>
+                <button type="button" class="swatch" style="background:#7c3aed" data-color="#7c3aed" aria-label="Violet"></button>
+              </div>
+              <button type="button" class="btn-clear-pad" onclick="clearSketchPad()">Clear Pad</button>
+            </div>
+            <canvas id="fieldCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="form-q-card fq1">
+          <label class="form-q-label" for="q1Species"><span class="q-num">Q1</span> What species did you spot? *</label>
+          <input type="text" id="q1Species" placeholder="e.g., White-throated Kingfisher, Banyan Tree" required maxlength="200">
+        </div>
+
+        <div class="form-pair-grid">
+          <div class="form-q-card fq2">
+            <label class="form-q-label" for="q2DateTime"><span class="q-num">Q2</span> When did you observe it? *</label>
+            <input type="datetime-local" id="q2DateTime" required>
+          </div>
+          <div class="form-q-card fq3">
+            <label class="form-q-label" for="q3Behavior"><span class="q-num">Q3</span> What was it doing? *</label>
+            <select id="q3Behavior" required>
+              <option value="" disabled selected>Choose…</option>
+              <option value="🦜 Foraging / Feeding">🦜 Foraging / Feeding</option>
+              <option value="🦋 Pollinating / Hovering">🦋 Pollinating / Hovering</option>
+              <option value="☀️ Basking / Resting">☀️ Basking / Resting</option>
+              <option value="🎶 Calling / Singing">🎶 Calling / Singing</option>
+              <option value="🪺 Nesting / Building">🪺 Nesting / Building</option>
+              <option value="🌿 Blooming / Growing">🌿 Blooming / Growing</option>
+              <option value="🏃 Moving / Flying">🏃 Moving / Flying</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-q-card fq4">
+          <label class="form-q-label" for="q4Observation"><span class="q-num">Q4</span> What did you notice closely? *</label>
+          <textarea id="q4Observation" rows="2" placeholder="Describe wing colors, leaf shape, calls, size, or habits..." required maxlength="2000"></textarea>
+        </div>
+
+        <div class="form-q-card fq5">
+          <label class="form-q-label" for="q5Habitat"><span class="q-num">Q5</span> Where did you find it &amp; how was the weather? *</label>
+          <input type="text" id="q5Habitat" placeholder="e.g., School Garden • Sunny Morning 24°C" required maxlength="300">
+        </div>
+
+        <div class="auto-art-note" id="editNote" hidden style="margin-bottom:10px;">✏️ Editing — the current picture is kept unless you add a new photo or sketch.</div>
+        <button type="submit" class="btn-primary" id="entrySubmit">＋ Save Observation to Journal</button>
+        <button type="button" class="btn-secondary" id="entryCancel" hidden style="width:100%;margin-top:8px;" onclick="cancelEdit()">Cancel edit</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="feed-header" id="feedHeader">
+    <h3 id="feedHeading"></h3>
+  </div>
+  <input type="search" id="searchBox" placeholder="🔍 Search your sightings…" oninput="searchQuery=this.value;render()" hidden style="margin-bottom:14px;">
+  <section class="cards-grid" id="speciesList"></section>
+
+  <p class="footer-note">Obsaura • Built by Arpita Yadav • Project Zero</p>
+</main>
+
+<div class="drop-overlay" id="dropOverlay">📂 Drop your Obsaura log (.json) here to load it</div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+  /* ================= AUTO ILLUSTRATIONS =================
+     Species name -> category (whole-word match) -> a hand-built SVG scene.
+     Colours vary per species name so different species don't look identical.
+     These are category illustrations, not exact portraits. */
+  const CATEGORY_WORDS = {
+    snake: ["snake","cobra","python","viper","krait","rattlesnake","boa","adder","rat-snake"],
+    lizard: ["lizard","gecko","skink","chameleon","agama","monitor","iguana","calotes","turtle","tortoise","crocodile","gharial","salamander"],
+    frog: ["frog","toad","tadpole"],
+    fish: ["fish","carp","catfish","trout","shark","eel","tilapia","goldfish","koi","rohu","minnow","mahseer","barb","perch","salmon"],
+    spider: ["spider","weaver","tarantula","scorpion"],
+    butterfly: ["butterfly","moth","mormon","swallowtail","monarch","skipper","caterpillar"],
+    insect: ["bee","wasp","hornet","ant","beetle","ladybird","ladybug","dragonfly","damselfly","firefly","grasshopper","cricket","mantis","cicada","termite","fly","mosquito","bug","locust","insect","honeybee","bumblebee","centipede","millipede"],
+    bird: ["bird","kingfisher","owl","owlet","peafowl","peacock","peahen","sparrow","hornbill","eagle","pigeon","dove","crow","raven","kite","hawk","falcon","vulture","heron","egret","stork","crane","duck","goose","swan","parrot","parakeet","myna","mynah","bulbul","koel","cuckoo","robin","magpie","oriole","drongo","babbler","barbet","woodpecker","sunbird","swallow","swift","lark","finch","tit","warbler","flycatcher","shrike","lapwing","plover","sandpiper","ibis","cormorant","pelican","flamingo","partridge","quail","pheasant","junglefowl","hen","rooster","chicken","tailorbird","wagtail","hoopoe","nightjar","bittern","coot","moorhen","kestrel","harrier","osprey","bunting","thrush","starling"],
+    mammal: ["squirrel","deer","chital","sambar","monkey","macaque","langur","mongoose","fox","jackal","hare","rabbit","cat","dog","cow","buffalo","goat","sheep","horse","donkey","elephant","leopard","tiger","lion","bear","wolf","bat","rat","mouse","mice","bandicoot","porcupine","otter","boar","pig","nilgai","antelope","gazelle","cheetah","panther","civet","hyena","ape","shrew","mole","hedgehog","badger","lemur","loris","dolphin","whale","bison","yak","camel","panda","kangaroo","weasel","mammal","animal"],
+    tree: ["tree","banyan","neem","peepal","pipal","mango","teak","oak","pine","palm","bamboo","gulmohar","eucalyptus","acacia","tamarind","jackfruit","coconut","sal","ashoka","fig","willow","maple","cedar","babul","khejri","jamun","sheesham"],
+    flower: ["flower","lotus","rose","hibiscus","marigold","jasmine","lantana","orchid","sunflower","daisy","lily","tulip","bloom","blossom","bougainvillea","champa","dahlia","zinnia","petunia","poppy"],
+    plant: ["plant","grass","fern","shrub","herb","moss","weed","leaf","cactus","vine","creeper","bush","sapling","seedling","ivy","aloe","tulsi","basil","mushroom","fungus","lichen","algae"]
+  };
+  const CATEGORY_ORDER = ["snake","lizard","frog","fish","spider","butterfly","insect","bird","mammal","tree","flower","plant"];
+  const PHRASES = [
+    [/bee[\s-]?eater/, "bird"], [/hawk[\s-]?moth/, "butterfly"], [/flying fox/, "mammal"],
+    [/fish (eagle|owl)|kingfisher/, "bird"], [/(tiger|stag|rhino|dung|leaf) beetle/, "insect"],
+    [/sea ?horse/, "fish"], [/pond skater|water strider/, "insect"], [/monitor lizard/, "lizard"]
+  ];
+
+  function detectCategory(name) {
+    const lower = String(name).toLowerCase();
+    for (const [re, cat] of PHRASES) if (re.test(lower)) return cat;
+    const tokens = lower.split(/[^a-z]+/).filter(Boolean);
+    const forms = new Set();
+    tokens.forEach(t => { forms.add(t); if (t.endsWith("ies")) forms.add(t.slice(0, -3) + "y"); if (t.endsWith("es")) forms.add(t.slice(0, -2)); if (t.endsWith("s")) forms.add(t.slice(0, -1)); });
+    for (const cat of CATEGORY_ORDER) if (CATEGORY_WORDS[cat].some(w => forms.has(w))) return cat;
+    for (const t of tokens) {                       // suffix rules: sunbird, firefly, catfish, ratsnake…
+      if (t.length > 4 && t.endsWith("bird")) return "bird";
+      if (t.length > 4 && t.endsWith("fly")) return "insect";
+      if (t.length > 4 && t.endsWith("fish")) return "fish";
+      if (t.length > 4 && (t.endsWith("frog") || t.endsWith("toad"))) return "frog";
+      if (t.length > 5 && t.endsWith("snake")) return "snake";
+      if (t.length > 4 && t.endsWith("tree")) return "tree";
+    }
+    return "unknown";
+  }
+
+  function hashStr(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+    return h;
+  }
+  function pickBy(arr, name, salt) { return arr[Math.abs(hashStr(String(name).toLowerCase()) + (salt || 0)) % arr.length]; }
+  function escapeXml(s) {
+    return String(s).replace(/[<>&'"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
+  }
+
+  const SKY = ["#bae6fd", "#e0f2fe", "#fef9c3"];
+  const MEADOW = ["#fef3c7", "#dcfce7", "#bbf7d0"];
+
+  function hills(a, b) {
+    return `<path d="M0 260 Q140 190 310 250 T640 230 L640 340 L0 340 Z" fill="${a || "#86efac"}" opacity="0.6"/>
+            <path d="M0 285 Q200 235 420 275 T640 260 L640 340 L0 340 Z" fill="${b || "#22c55e"}" opacity="0.55"/>`;
+  }
+
+  const SCENES = {
+    bird(name) {
+      const V = [
+        { body: "#9a3412", head: "#7c2d12", wing: "#0ea5e9", wing2: "#38bdf8", chest: "#ffffff", beak: "#dc2626", legs: "#ea580c" },
+        { body: "#475569", head: "#1e293b", wing: "#334155", wing2: "#64748b", chest: "#e2e8f0", beak: "#f59e0b", legs: "#92400e" },
+        { body: "#a16207", head: "#78350f", wing: "#92400e", wing2: "#b45309", chest: "#fde68a", beak: "#78350f", legs: "#78350f" },
+        { body: "#15803d", head: "#166534", wing: "#22c55e", wing2: "#4ade80", chest: "#fef08a", beak: "#ea580c", legs: "#9a3412" },
+        { body: "#be123c", head: "#881337", wing: "#9f1239", wing2: "#e11d48", chest: "#fecdd3", beak: "#fbbf24", legs: "#78350f" }
+      ];
+      const v = /kingfisher/i.test(name) ? V[0] : pickBy(V, name);
+      return {
+        bg: SKY,
+        body: `<circle cx="520" cy="68" r="38" fill="#fde047" opacity="0.85"/>${hills()}
+        <path d="M40 255 Q210 215 430 230" stroke="#5c4033" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <path d="M280 222 Q340 190 390 175" stroke="#5c4033" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <ellipse cx="355" cy="185" rx="18" ry="7" transform="rotate(-25 355 185)" fill="#15803d"/>
+        <ellipse cx="385" cy="172" rx="18" ry="7" transform="rotate(-15 385 172)" fill="#16a34a"/>
+        <ellipse cx="140" cy="238" rx="20" ry="8" transform="rotate(20 140 238)" fill="#15803d"/>
+        <g transform="translate(215,78)">
+          <polygon points="35,112 5,148 25,148 48,118" fill="${v.wing}"/>
+          <ellipse cx="62" cy="96" rx="26" ry="34" transform="rotate(-18 62 96)" fill="${v.body}"/>
+          <path d="M44 68 C32 95 42 122 65 124 C75 102 74 75 56 64 Z" fill="${v.wing}"/>
+          <path d="M48 76 C42 94 48 112 60 114 C65 98 63 82 54 74 Z" fill="${v.wing2}"/>
+          <path d="M62 66 C78 68 86 84 78 96 C68 94 60 82 62 66 Z" fill="${v.chest}"/>
+          <circle cx="66" cy="54" r="20" fill="${v.head}"/>
+          <circle cx="73" cy="50" r="3.5" fill="#0f172a"/><circle cx="74" cy="49" r="1.2" fill="#fff"/>
+          <polygon points="84,48 134,55 83,61" fill="${v.beak}"/>
+          <line x1="84" y1="54.5" x2="132" y2="55" stroke="#00000055" stroke-width="1.2"/>
+          <path d="M56 126 L56 142 M66 126 L66 142" stroke="${v.legs}" stroke-width="3" stroke-linecap="round"/>
+        </g>`
+      };
+    },
+
+    butterfly(name) {
+      const V = [
+        { w1: "#1e293b", w2: "#0f172a", spot: "#fef9c3", dot: "#fef08a" },
+        { w1: "#f97316", w2: "#c2410c", spot: "#1c1917", dot: "#ffffff" },
+        { w1: "#2563eb", w2: "#1d4ed8", spot: "#bfdbfe", dot: "#ffffff" },
+        { w1: "#facc15", w2: "#eab308", spot: "#1c1917", dot: "#1c1917" }
+      ];
+      const v = /mormon/i.test(name) ? V[0] : pickBy(V, name);
+      return {
+        bg: MEADOW,
+        body: `<path d="M120 340 Q165 250 220 205" stroke="#15803d" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M520 340 Q470 250 420 215" stroke="#15803d" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="165" cy="275" rx="26" ry="12" transform="rotate(-25 165 275)" fill="#16a34a"/>
+        <ellipse cx="470" cy="280" rx="26" ry="12" transform="rotate(25 470 280)" fill="#16a34a"/>
+        <g transform="translate(225,195)">
+          <circle r="18" fill="#f97316"/><circle cx="-14" cy="10" r="15" fill="#fb923c"/>
+          <circle cx="14" cy="10" r="15" fill="#ea580c"/><circle cy="18" r="14" fill="#facc15"/><circle cy="4" r="6" fill="#fef08a"/>
+        </g>
+        <g transform="translate(335,135) rotate(-14)">
+          <path d="M0 0 C-45 -65 -115 -50 -95 5 C-80 35 -30 25 0 12 Z" fill="${v.w1}"/>
+          <path d="M0 0 C45 -65 115 -50 95 5 C80 35 30 25 0 12 Z" fill="${v.w1}"/>
+          <path d="M0 12 C-40 20 -85 55 -55 85 C-42 95 -38 108 -32 108 C-26 108 -25 92 -12 82 C-4 75 0 45 0 12 Z" fill="${v.w2}"/>
+          <path d="M0 12 C40 20 85 55 55 85 C42 95 38 108 32 108 C26 108 25 92 12 82 C4 75 0 45 0 12 Z" fill="${v.w2}"/>
+          <ellipse cx="-42" cy="44" rx="22" ry="9" transform="rotate(-25 -42 44)" fill="${v.spot}"/>
+          <ellipse cx="42" cy="44" rx="22" ry="9" transform="rotate(25 42 44)" fill="${v.spot}"/>
+          <circle cx="-68" cy="-14" r="5" fill="${v.dot}"/><circle cx="68" cy="-14" r="5" fill="${v.dot}"/>
+          <ellipse cy="24" rx="5" ry="34" fill="#090d16"/>
+          <path d="M-2 -10 Q-16 -32 -26 -36 M2 -10 Q16 -32 26 -36" stroke="#090d16" stroke-width="2" fill="none"/>
+        </g>`
+      };
+    },
+
+    insect(name) {
+      const V = [{ main: "#facc15", stripe: "#1c1917" }, { main: "#f97316", stripe: "#431407" }, { main: "#dc2626", stripe: "#1c1917" }, { main: "#16a34a", stripe: "#052e16" }];
+      const v = pickBy(V, name);
+      return {
+        bg: MEADOW,
+        body: `<path d="M320 340 L320 255" stroke="#15803d" stroke-width="8" stroke-linecap="round"/>
+        <ellipse cx="290" cy="300" rx="34" ry="12" transform="rotate(-20 290 300)" fill="#16a34a"/>
+        <ellipse cx="352" cy="296" rx="34" ry="12" transform="rotate(20 352 296)" fill="#22c55e"/>
+        <g transform="translate(320,248)">
+          ${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="0" cy="-26" rx="11" ry="22" transform="rotate(${a})" fill="#f472b6"/>`).join("")}
+          <circle r="14" fill="#fde047"/>
+        </g>
+        <defs><clipPath id="ab"><ellipse cx="30" cy="8" rx="44" ry="28"/></clipPath></defs>
+        <g transform="translate(300,120) rotate(8)">
+          <ellipse cx="-14" cy="-36" rx="32" ry="15" transform="rotate(-28 -14 -36)" fill="#bae6fd" opacity="0.8" stroke="#7dd3fc"/>
+          <ellipse cx="10" cy="-40" rx="32" ry="15" transform="rotate(-8 10 -40)" fill="#e0f2fe" opacity="0.8" stroke="#7dd3fc"/>
+          <ellipse cx="30" cy="8" rx="44" ry="28" fill="${v.main}"/>
+          <g clip-path="url(#ab)" stroke="${v.stripe}" stroke-width="11"><line x1="14" y1="-30" x2="14" y2="50"/><line x1="36" y1="-30" x2="36" y2="50"/><line x1="58" y1="-30" x2="58" y2="50"/></g>
+          <circle cx="-26" cy="6" r="24" fill="#78350f"/>
+          <circle cx="-58" cy="8" r="16" fill="#1c1917"/>
+          <circle cx="-63" cy="4" r="4" fill="#fff"/><circle cx="-64" cy="4" r="1.6" fill="#000"/>
+          <path d="M-66 -6 Q-78 -26 -92 -30 M-58 -8 Q-62 -28 -72 -38" stroke="#1c1917" stroke-width="2" fill="none"/>
+          <polygon points="74,8 92,10 74,16" fill="#1c1917"/>
+          <path d="M-30 26 L-36 48 M-14 30 L-14 52 M2 32 L10 52" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+        </g>`
+      };
+    },
+
+    spider(name) {
+      return {
+        bg: ["#ecfccb", "#a7f3d0", "#a7f3d0"], diag: true,
+        body: `<rect x="65" y="0" width="22" height="340" fill="#15803d" opacity="0.7"/>
+        <line x1="65" y1="110" x2="87" y2="110" stroke="#14532d" stroke-width="4"/><line x1="65" y1="240" x2="87" y2="240" stroke="#14532d" stroke-width="4"/>
+        <rect x="550" y="0" width="24" height="340" fill="#166534" opacity="0.7"/>
+        <line x1="550" y1="150" x2="574" y2="150" stroke="#14532d" stroke-width="4"/>
+        <g stroke="#d97706" stroke-width="1.3" fill="none" opacity="0.65">
+          <line x1="87" y1="30" x2="550" y2="300"/><line x1="550" y1="35" x2="87" y2="295"/>
+          <line x1="320" y1="0" x2="320" y2="340"/><line x1="87" y1="168" x2="550" y2="168"/>
+          <circle cx="320" cy="168" r="32"/><circle cx="320" cy="168" r="62"/><circle cx="320" cy="168" r="95"/><circle cx="320" cy="168" r="130"/>
+        </g>
+        <g transform="translate(320,168)">
+          <path d="M-8 -8 L-34 -34 L-48 -18 M8 -8 L34 -34 L48 -18" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M-10 -2 L-42 -12 L-54 12 M10 -2 L42 -12 L54 12" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M-10 4 L-40 18 L-48 44 M10 4 L40 18 L48 44" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M-7 10 L-26 38 L-28 64 M7 10 L26 38 L28 64" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <ellipse cy="14" rx="12" ry="18" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+          <line x1="-10" y1="8" x2="10" y2="8" stroke="#1e293b" stroke-width="3"/><line x1="-11" y1="16" x2="11" y2="16" stroke="#1e293b" stroke-width="3"/>
+          <circle cy="-7" r="7" fill="#334155"/>
+        </g>`
+      };
+    },
+
+    tree(name) {
+      const V = [["#15803d", "#16a34a", "#22c55e"], ["#166534", "#15803d", "#16a34a"], ["#4d7c0f", "#65a30d", "#84cc16"], ["#0f766e", "#14b8a6", "#2dd4bf"]];
+      const c = pickBy(V, name);
+      const roots = /banyan|peepal|pipal|fig/i.test(name)
+        ? [200, 250, 300, 380, 430, 480].map((x, i) => `<line x1="${x}" y1="${130 + (i % 2) * 10}" x2="${x + (i % 2 ? 4 : -4)}" y2="${250 - (i % 3) * 12}" stroke="#78350f" stroke-width="3"/>`).join("") : "";
+      return {
+        bg: SKY,
+        body: `<circle cx="540" cy="62" r="34" fill="#fde047" opacity="0.85"/>${hills()}
+        <path d="M296 300 Q312 260 308 200 Q306 160 300 140 L340 140 Q334 160 332 200 Q328 260 344 300 Z" fill="#7c4a22"/>
+        <path d="M312 190 Q270 160 250 130 M330 180 Q380 150 400 120" stroke="#7c4a22" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <circle cx="320" cy="100" r="62" fill="${c[0]}"/><circle cx="256" cy="125" r="50" fill="${c[1]}"/>
+        <circle cx="388" cy="122" r="52" fill="${c[1]}"/><circle cx="320" cy="62" r="46" fill="${c[2]}"/>
+        <circle cx="270" cy="82" r="30" fill="${c[2]}" opacity="0.8"/><circle cx="372" cy="86" r="28" fill="${c[2]}" opacity="0.8"/>
+        ${roots}
+        <ellipse cx="320" cy="302" rx="70" ry="9" fill="#14532d" opacity="0.25"/>`
+      };
+    },
+
+    flower(name) {
+      const P = [["#f43f5e", "#fde047"], ["#f59e0b", "#7c2d12"], ["#ec4899", "#fde047"], ["#a855f7", "#fde047"], ["#fb923c", "#78350f"], ["#fde047", "#7c2d12"], ["#f472b6", "#fef08a"]];
+      const p = pickBy(P, name);
+      return {
+        bg: ["#dcfce7", "#bbf7d0", "#fef3c7"], diag: true,
+        body: `<circle cx="540" cy="70" r="65" fill="#fff" opacity="0.35"/>
+        <path d="M320 335 Q310 215 320 140" stroke="#15803d" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <path d="M316 255 Q235 235 215 185 Q275 190 316 240 Z" fill="#16a34a"/>
+        <path d="M322 225 Q405 205 425 155 Q365 160 322 210 Z" fill="#22c55e"/>
+        <g transform="translate(320,120)">
+          ${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="0" cy="-30" rx="13" ry="26" transform="rotate(${a})" fill="${p[0]}"/>`).join("")}
+          <circle r="18" fill="${p[1]}"/>
+        </g>`
+      };
+    },
+
+    plant(name) {
+      const G = [["#16a34a", "#22c55e"], ["#15803d", "#4ade80"], ["#4d7c0f", "#84cc16"]];
+      const g = pickBy(G, name);
+      let leaves = "";
+      for (let i = 0; i < 7; i++) {
+        const y = 300 - i * 30, s = 1 - i * 0.07;
+        leaves += `<ellipse cx="${320 - 38 * s}" cy="${y}" rx="${34 * s}" ry="${12 * s}" transform="rotate(-28 ${320 - 38 * s} ${y})" fill="${i % 2 ? g[0] : g[1]}"/>
+                   <ellipse cx="${320 + 38 * s}" cy="${y - 14}" rx="${34 * s}" ry="${12 * s}" transform="rotate(28 ${320 + 38 * s} ${y - 14})" fill="${i % 2 ? g[1] : g[0]}"/>`;
+      }
+      return {
+        bg: MEADOW,
+        body: `<path d="M320 335 L320 95" stroke="#166534" stroke-width="6" stroke-linecap="round"/>${leaves}
+        <ellipse cx="320" cy="84" rx="12" ry="22" fill="${g[1]}"/>
+        <ellipse cx="320" cy="332" rx="120" ry="14" fill="#78350f" opacity="0.35"/>`
+      };
+    },
+
+    mammal(name) {
+      const V = [{ body: "#a16207", belly: "#fde68a", tail: "#92400e" }, { body: "#64748b", belly: "#e2e8f0", tail: "#475569" }, { body: "#92400e", belly: "#fcd34d", tail: "#78350f" }, { body: "#78716c", belly: "#e7e5e4", tail: "#57534e" }];
+      const v = pickBy(V, name);
+      return {
+        bg: SKY,
+        body: `<circle cx="540" cy="64" r="36" fill="#fde047" opacity="0.85"/>${hills()}
+        <g transform="translate(190,70)">
+          <path d="M30 150 C-50 140 -40 30 40 14 C18 66 44 100 78 122 Z" fill="${v.tail}"/>
+          <ellipse cx="105" cy="130" rx="62" ry="38" fill="${v.body}"/>
+          <ellipse cx="128" cy="144" rx="38" ry="22" fill="${v.belly}"/>
+          <ellipse cx="72" cy="150" rx="28" ry="30" fill="${v.tail}" opacity="0.55"/>
+          <circle cx="178" cy="96" r="30" fill="${v.body}"/>
+          <ellipse cx="196" cy="108" rx="18" ry="14" fill="${v.belly}"/>
+          <path d="M160 72 L152 42 L178 64 Z" fill="${v.tail}"/>
+          <circle cx="188" cy="90" r="4.5" fill="#0f172a"/><circle cx="189.5" cy="88.5" r="1.4" fill="#fff"/>
+          <circle cx="210" cy="104" r="5" fill="#1c1917"/>
+          <path d="M150 158 L146 188 L164 190 M96 164 L92 190 L112 192" stroke="${v.body}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+        <ellipse cx="300" cy="262" rx="130" ry="10" fill="#14532d" opacity="0.2"/>`
+      };
+    },
+
+    lizard(name) {
+      const V = [["#65a30d", "#3f6212", "#bef264"], ["#a16207", "#713f12", "#fde68a"], ["#0f766e", "#134e4a", "#99f6e4"]];
+      const c = pickBy(V, name);
+      const dots = [-40, -10, 22, 52].map(x => `<circle cx="${x}" cy="${(x % 3) - 1}" r="5" fill="${c[2]}" opacity="0.8"/>`).join("");
+      return {
+        bg: ["#fde68a", "#fcd34d", "#d6b27a"], diag: true,
+        body: `<ellipse cx="110" cy="280" rx="90" ry="26" fill="#a8a29e" opacity="0.5"/><ellipse cx="520" cy="95" rx="60" ry="20" fill="#a8a29e" opacity="0.45"/>
+        <g transform="translate(300,170)">
+          <path d="M66 -14 C140 -26 190 6 262 44 C190 26 140 16 66 14 Z" fill="${c[0]}"/>
+          <path d="M-46 -18 L-64 -52 L-88 -56 M46 -18 L64 -52 L86 -58 M-46 18 L-64 52 L-88 56 M46 18 L64 52 L86 58" stroke="${c[1]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <ellipse rx="76" ry="25" fill="${c[0]}"/>
+          <ellipse cx="-94" rx="32" ry="21" fill="${c[0]}"/>
+          <circle cx="-106" cy="-10" r="4.5" fill="#0f172a"/><circle cx="-106" cy="10" r="4.5" fill="#0f172a"/>
+          <line x1="-70" y1="0" x2="60" y2="0" stroke="${c[1]}" stroke-width="3" stroke-dasharray="6 8"/>
+          ${dots}
+        </g>`
+      };
+    },
+
+    snake(name) {
+      const V = [["#4d7c0f", "#bef264"], ["#a16207", "#fde68a"], ["#334155", "#94a3b8"]];
+      const c = pickBy(V, name);
+      const path = "M70 270 C170 140 260 340 345 225 S500 110 560 190";
+      return {
+        bg: ["#fef3c7", "#d9f99d", "#bef264"], diag: true,
+        body: `<ellipse cx="320" cy="300" rx="260" ry="20" fill="#78350f" opacity="0.18"/>
+        <path d="${path}" stroke="${c[0]}" stroke-width="24" fill="none" stroke-linecap="round"/>
+        <path d="${path}" stroke="${c[1]}" stroke-width="24" fill="none" stroke-dasharray="3 20" opacity="0.7"/>
+        <g transform="translate(560,190) rotate(-8)">
+          <ellipse rx="30" ry="17" fill="${c[0]}"/>
+          <circle cx="8" cy="-6" r="4.5" fill="#fef08a"/><circle cx="9" cy="-6" r="2" fill="#000"/>
+          <path d="M28 2 L52 -2 M42 0 L54 -9 M42 0 L54 6" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </g>`
+      };
+    },
+
+    frog() {
+      return {
+        bg: ["#bae6fd", "#99f6e4", "#5eead4"], diag: true,
+        body: `<ellipse cx="200" cy="90" rx="60" ry="14" fill="#fff" opacity="0.25"/><ellipse cx="500" cy="60" rx="50" ry="10" fill="#fff" opacity="0.25"/>
+        <ellipse cx="320" cy="262" rx="160" ry="38" fill="#15803d"/><ellipse cx="320" cy="256" rx="150" ry="32" fill="#22c55e"/>
+        <path d="M320 256 L320 226" stroke="#15803d" stroke-width="4"/>
+        <ellipse cx="320" cy="205" rx="82" ry="48" fill="#65a30d"/>
+        <ellipse cx="320" cy="225" rx="56" ry="26" fill="#d9f99d"/>
+        <path d="M244 214 C196 220 190 262 232 258 C250 256 252 238 262 232 Z" fill="#4d7c0f"/>
+        <path d="M396 214 C444 220 450 262 408 258 C390 256 388 238 378 232 Z" fill="#4d7c0f"/>
+        <circle cx="288" cy="162" r="20" fill="#fde047"/><circle cx="352" cy="162" r="20" fill="#fde047"/>
+        <ellipse cx="288" cy="162" rx="5" ry="14" fill="#0f172a"/><ellipse cx="352" cy="162" rx="5" ry="14" fill="#0f172a"/>
+        <path d="M280 198 Q320 218 360 198" stroke="#365314" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="300" cy="190" r="2" fill="#365314"/><circle cx="340" cy="190" r="2" fill="#365314"/>`
+      };
+    },
+
+    fish(name) {
+      const V = [["#f97316", "#fdba74"], ["#94a3b8", "#e2e8f0"], ["#2563eb", "#93c5fd"], ["#eab308", "#fde68a"]];
+      const c = pickBy(V, name);
+      return {
+        bg: ["#bae6fd", "#7dd3fc", "#0369a1"], diag: false, labelColor: "#e0f2fe",
+        body: `<g fill="#fff" opacity="0.35"><circle cx="120" cy="80" r="8"/><circle cx="140" cy="50" r="5"/><circle cx="520" cy="110" r="9"/><circle cx="540" cy="70" r="5"/></g>
+        <path d="M0 300 Q160 270 320 300 T640 290 L640 340 L0 340 Z" fill="#075985" opacity="0.5"/>
+        <g transform="translate(320,165)">
+          <polygon points="-100,0 -170,-55 -170,55" fill="${c[0]}"/>
+          <path d="M-30 -52 Q10 -92 60 -50 Z" fill="${c[0]}"/>
+          <path d="M-20 50 Q10 84 40 48 Z" fill="${c[0]}"/>
+          <ellipse rx="115" ry="56" fill="${c[0]}"/>
+          <path d="M-90 0 Q0 56 110 10 Q0 70 -90 8 Z" fill="${c[1]}" opacity="0.8"/>
+          <g stroke="#00000030" fill="none" stroke-width="2"><path d="M-40 -30 q14 14 0 28 M-10 -34 q14 18 0 36 M20 -30 q14 14 0 28"/></g>
+          <path d="M62 -34 Q82 0 62 34" stroke="#00000040" stroke-width="3" fill="none"/>
+          <circle cx="84" cy="-12" r="9" fill="#fff"/><circle cx="87" cy="-12" r="4.5" fill="#0f172a"/>
+          <path d="M112 8 Q104 14 98 10" stroke="#00000055" stroke-width="2.5" fill="none"/>
+        </g>`
+      };
+    },
+
+    unknown() {
+      return {
+        bg: ["#fefce8", "#f0fdf4", "#dcfce7"], diag: true,
+        body: `<g transform="translate(320,170)">
+          <path d="M-30 40 C-60 -10 -10 -60 40 -50 C50 0 20 40 -30 40 Z" fill="#4ade80"/>
+          <path d="M-30 40 C-8 8 10 -14 40 -50" stroke="#166534" stroke-width="3" fill="none"/>
+          <circle r="82" fill="#ffffff" opacity="0.28"/>
+          <circle r="82" stroke="#92400e" stroke-width="12" fill="none"/>
+          <line x1="58" y1="58" x2="130" y2="130" stroke="#92400e" stroke-width="16" stroke-linecap="round"/>
+          <path d="M-52 -30 A62 62 0 0 1 -10 -62" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8"/>
+        </g>`
+      };
+    }
+  };
+
+  function createDetailedNatureSVG(speciesName) {
+    const name = String(speciesName || "");
+    const scene = SCENES[detectCategory(name)](name);
+    const [c1, c2, c3] = scene.bg;
+    const grad = scene.diag
+      ? `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">`
+      : `<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">`;
+    const label = name.length > 36 ? name.slice(0, 35) + "…" : name;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="340" viewBox="0 0 640 340">
+      <defs>${grad}<stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient></defs>
+      <rect width="640" height="340" fill="url(#bg)"/>
+      ${scene.body}
+      <text x="618" y="324" text-anchor="end" fill="${scene.labelColor || "#14532d"}" font-family="Georgia, serif" font-size="14" font-weight="bold" opacity="0.8">${escapeXml(label)}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  }
+
+  /* ================= OBSAURA CORE ================= */
+  const APP_ID = "obsaura";
+  const SCHEMA = 1;
+  const STORAGE_KEY = "obsaura_v1";
+  const MAX_FILE_BYTES = 60 * 1024 * 1024;
+
+  let state = { profiles: [], activeProfileId: null, dirty: false, lastSavedAt: null, removed: { profiles: [], entries: [] } };
+  let storageFull = false;
+
+  // UI state
+  let profileDrawerOpen = false;
+  let profileDrawerMode = "edit";
+  let draftProfPhoto = "", draftEmoji = "🦉", draftColor = "#15803d", draftName = "", draftBio = "";
+  let composerOpen = true, currentMediaMode = "auto", uploadedEntryBase64 = "";
+  let sketchCtx = null, isDrawing = false, brushColor = "#16241b", hasSketched = false;
+  let armedDeleteId = null, armedDeleteTimer = null;
+  let armedStudentDelete = false, armedStudentTimer = null;
+  let toastTimer = null;
+  let editingEntryId = null;
+  let searchQuery = "";
+
+  const DEMO = {
+    app: APP_ID, schema: SCHEMA, activeProfileId: "demo-profile",
+    profiles: [
+      { id: "demo-profile", name: "Demo Naturalist", bio: "Weekend birdwatcher • Aravalli Ridge", emoji: "🦉", color: "#15803d", photo: "",
+        entries: [
+          { id: "demo-101", species: "White-throated Kingfisher", datetime: "2026-11-12T07:15", behavior: "🦜 Foraging / Feeding",
+            observation: "Perched motionless on a low neem branch overlooking a rain puddle; dived swiftly to catch a grasshopper before returning to the exact twig.",
+            habitat: "Scrub Forest Edge • Crisp Morning 21°C", image: "", mediaType: "drawing" },
+          { id: "demo-102", species: "Common Mormon Butterfly", datetime: "2026-11-10T10:40", behavior: "🦋 Pollinating / Hovering",
+            observation: "Velvety black wings with creamy white hindwing band; spent nearly four minutes feeding on bright orange lantana blossoms.",
+            habitat: "Sunlit Botanical Patch • Breezy 25°C", image: "", mediaType: "drawing" },
+          { id: "demo-103", species: "Golden Orb-Weaver Spider", datetime: "2026-11-09T16:20", behavior: "🪺 Nesting / Building",
+            observation: "Suspended in the center of a large golden wheel web between two bamboo stalks; bright yellow-and-black striped abdomen.",
+            habitat: "Shaded Bamboo Grove • Post-Rain 27°C", image: "", mediaType: "drawing" }
+        ] }
+    ]
+  };
+
+  /* ---------- helpers ---------- */
+  function escapeHtml(str) {
+    return String(str == null ? "" : str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function newId(prefix) { return prefix + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function cleanId(x) { return String(x == null ? "" : x).replace(/[^\w-]/g, "").slice(0, 60); }
+  function str(x, max) { return (x == null ? "" : String(x)).slice(0, max); }
+  function isDataImage(s) { return typeof s === "string" && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s); }
+  function validColor(c, fallback) { return typeof c === "string" && /^#[0-9a-f]{3,8}$/i.test(c) ? c : fallback; }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30); }
+  function todayLocal() {
+    const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+
+  function getActiveProfile() {
+    return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0] || null;
+  }
+
+  /* ---------- persistence: browser auto-backup (safety net) ---------- */
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageFull = false;
+    } catch (e) {
+      storageFull = true;   // shown permanently in the status strip
+    }
+  }
+
+  function markDirty() { state.dirty = true; persist(); }
+
+  function loadFromBrowser() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const profiles = (parsed.profiles || []).map(sanitizeProfile).filter(Boolean);
+      state = {
+        profiles,
+        activeProfileId: profiles.some(p => p.id === parsed.activeProfileId) ? parsed.activeProfileId : (profiles[0] && profiles[0].id) || null,
+        dirty: !!parsed.dirty,
+        lastSavedAt: parsed.lastSavedAt || null,
+        removed: sanitizeRemoved(parsed.removed)
+      };
+    } catch (e) { /* corrupt backup → start clean */ }
+  }
+
+  /* ---------- sanitising anything that comes from a file ---------- */
+  function sanitizeRemoved(r) {
+    const clean = arr => [...new Set((Array.isArray(arr) ? arr : []).map(cleanId).filter(Boolean))].slice(0, 5000);
+    return { profiles: clean(r && r.profiles), entries: clean(r && r.entries) };
+  }
+
+  function sanitizeEntry(e) {
+    if (!e || typeof e !== "object") return null;
+    const image = isDataImage(e.image) ? e.image : "";
+    const species = str(e.species, 200).trim();
+    if (!species) return null;
+    return {
+      id: cleanId(e.id) || newId("ent"),
+      species,
+      datetime: str(e.datetime, 32),
+      behavior: str(e.behavior, 80),
+      observation: str(e.observation, 2000),
+      habitat: str(e.habitat, 300),
+      image,
+      mediaType: image ? (e.mediaType === "sketch" ? "sketch" : "photo") : "drawing",
+      updatedAt: str(e.updatedAt, 40)
+    };
+  }
+
+  function sanitizeProfile(p) {
+    if (!p || typeof p !== "object") return null;
+    const name = str(p.name, 60).trim();
+    if (!name) return null;
+    const entries = (Array.isArray(p.entries) ? p.entries : []).map(sanitizeEntry).filter(Boolean);
+    const seen = new Set();
+    const unique = entries.filter(e => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+    return {
+      id: cleanId(p.id) || newId("prof"),
+      name,
+      bio: str(p.bio, 100),
+      emoji: str(p.emoji, 8) || "🦉",
+      color: validColor(p.color, "#15803d"),
+      photo: isDataImage(p.photo) ? p.photo : "",
+      updatedAt: str(p.updatedAt, 40),
+      entries: unique
+    };
+  }
+
+  /* ================= SAVE SESSION (JSON) ================= */
+  function saveSession() {
+    if (!state.profiles.length) { showToast("Nothing to save yet — create a profile first"); return; }
+    const payload = {
+      app: APP_ID,
+      schema: SCHEMA,
+      savedAt: new Date().toISOString(),
+      activeProfileId: state.activeProfileId,
+      profiles: state.profiles,
+      removed: state.removed
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const base = state.profiles.length === 1 ? slug(state.profiles[0].name) : "log";
+    const filename = "obsaura-" + base + "-" + todayLocal() + ".json";
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+    state.dirty = false;
+    state.lastSavedAt = payload.savedAt;
+    persist();
+    render();
+    const kb = blob.size / 1024;
+    showToast("Saved " + filename + " (" + (kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(kb)) + " KB") + ")");
+  }
+
+  /* ================= LOAD SESSION (JSON, merge by id) ================= */
+  function pickSessionFile() { document.getElementById("sessionFile").click(); }
+
+  function handleSessionFile(event) {
+    const file = event.target.files[0];
+    event.target.value = ""; // allow re-picking the same file
+    if (file) readSessionFile(file);
+  }
+
+  function readSessionFile(file) {
+    if (file.size > MAX_FILE_BYTES) { showToast("That file is too large to be an Obsaura log"); return; }
+    const reader = new FileReader();
+    reader.onerror = () => showToast("Couldn't read that file");
+    reader.onload = () => {
+      try {
+        const msg = mergePayload(JSON.parse(reader.result));
+        showToast(msg);
+      } catch (err) {
+        showToast(err.userMessage || "That doesn't look like an Obsaura log (.json)");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function mergePayload(raw) {
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.profiles) || (raw.app && raw.app !== APP_ID)) {
+      const e = new Error("bad file"); e.userMessage = "That doesn't look like an Obsaura log (.json)"; throw e;
+    }
+    let incoming = raw.profiles.map(sanitizeProfile).filter(Boolean);
+    if (!incoming.length) { const e = new Error("empty"); e.userMessage = "No profiles found in that file"; throw e; }
+
+    // 1. Deletions are remembered, so an old file can't resurrect things you deleted.
+    const fileRemoved = sanitizeRemoved(raw.removed);
+    const removedP = new Set([...state.removed.profiles, ...fileRemoved.profiles]);
+    const removedE = new Set([...state.removed.entries, ...fileRemoved.entries]);
+    let skipped = 0;
+    incoming = incoming.filter(p => (removedP.has(p.id) ? (skipped += p.entries.length || 1, false) : true));
+    incoming.forEach(p => { p.entries = p.entries.filter(e => (removedE.has(e.id) ? (skipped++, false) : true)); });
+
+    // 2. Anything local that the file lacks = unsaved work (deletions made by the file don't count)
+    const fileProfIds = new Set(raw.profiles.map(p => cleanId(p && p.id)));
+    const fileEntryIds = new Set(raw.profiles.flatMap(p => (Array.isArray(p && p.entries) ? p.entries : []).map(e => cleanId(e && e.id))));
+    const localExtras =
+      state.profiles.filter(p => !fileProfIds.has(p.id) && !fileRemoved.profiles.includes(p.id)).length +
+      state.profiles.reduce((n, p) => n + p.entries.filter(e => !fileEntryIds.has(e.id) && !fileRemoved.entries.includes(e.id)).length, 0);
+
+    // 3. Apply deletions that came from the file
+    state.removed = { profiles: [...removedP], entries: [...removedE] };
+    state.profiles = state.profiles.filter(p => !removedP.has(p.id));
+    state.profiles.forEach(p => { p.entries = p.entries.filter(e => !removedE.has(e.id)); });
+
+    // 4. Merge: newest edit wins (updatedAt), new items are added
+    let addedEntries = 0, updatedEntries = 0, addedProfiles = 0;
+    incoming.forEach(inc => {
+      const ex = state.profiles.find(p => p.id === inc.id);
+      if (!ex) { state.profiles.push(inc); addedProfiles++; addedEntries += inc.entries.length; return; }
+      if ((inc.updatedAt || "") > (ex.updatedAt || "")) {
+        Object.assign(ex, { name: inc.name, bio: inc.bio, emoji: inc.emoji, color: inc.color, photo: inc.photo, updatedAt: inc.updatedAt });
+      }
+      inc.entries.forEach(e => {
+        const cur = ex.entries.find(x => x.id === e.id);
+        if (!cur) { ex.entries.push(e); addedEntries++; }
+        else if ((e.updatedAt || "") > (cur.updatedAt || "")) { Object.assign(cur, e); updatedEntries++; }
+      });
+    });
+
+    const wanted = cleanId(raw.activeProfileId);
+    if (state.profiles.some(p => p.id === wanted)) state.activeProfileId = wanted;
+    else if (!state.profiles.some(p => p.id === state.activeProfileId)) state.activeProfileId = state.profiles[0] ? state.profiles[0].id : null;
+
+    state.dirty = localExtras > 0 || skipped > 0;
+    if (!state.dirty && raw.savedAt) state.lastSavedAt = raw.savedAt;
+    profileDrawerOpen = false;
+    persist();
+    render();
+
+    const who = incoming.length === 1 ? incoming[0].name : incoming.length + " profiles";
+    const parts = [];
+    if (addedEntries) parts.push(addedEntries + " restored");
+    if (updatedEntries) parts.push(updatedEntries + " updated");
+    let msg = "Loaded " + who + (parts.length ? " • " + parts.join(", ") : " — already up to date");
+    if (skipped) msg += " • " + skipped + " skipped (you deleted them earlier)";
+    if (raw.schema && raw.schema > SCHEMA) msg += " • file is from a newer Obsaura";
+    return msg;
+  }
+
+  function loadDemo() {
+    state.removed.profiles = state.removed.profiles.filter(id => !id.startsWith("demo-"));
+    state.removed.entries = state.removed.entries.filter(id => !id.startsWith("demo-"));
+    mergePayload(JSON.parse(JSON.stringify(DEMO)));
+    state.dirty = false;
+    persist(); render();
+    showToast("Demo loaded");
+  }
+
+  /* drag & drop a log onto the page */
+  function setupDragDrop() {
+    const overlay = document.getElementById("dropOverlay");
+    let depth = 0;
+    const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+    window.addEventListener("dragenter", e => { if (hasFiles(e)) { depth++; overlay.classList.add("show"); } });
+    window.addEventListener("dragleave", e => { if (hasFiles(e) && --depth <= 0) { depth = 0; overlay.classList.remove("show"); } });
+    window.addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
+    window.addEventListener("drop", e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); depth = 0; overlay.classList.remove("show");
+      const f = e.dataTransfer.files[0];
+      if (f) readSessionFile(f);
+    });
+  }
+
+  window.addEventListener("storage", e => {          // keep two open tabs consistent
+    if (e.key === STORAGE_KEY) { loadFromBrowser(); render(); }
+  });
+
+  window.addEventListener("beforeunload", e => {
+    if (state.dirty && state.profiles.length) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  /* ================= INIT ================= */
+  function init() {
+    loadFromBrowser();
+    setDefaultComposerDateTime();
+    setupSketchPad();
+    setupDragDrop();
+    render();
+  }
+
+  function setDefaultComposerDateTime() {
+    const dtInput = document.getElementById("q2DateTime");
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    dtInput.max = now.toISOString().slice(0, 16);   // can't log a sighting in the future
+    dtInput.value = now.toISOString().slice(0, 16);
+  }
+
+  function formatDisplayDate(dtStr) {
+    if (!dtStr) return "Unknown date";
+    const d = new Date(dtStr);
+    if (isNaN(d.getTime())) return dtStr;
+    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + " at " +
+           d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  /* ================= RENDER ================= */
+  function renderStatus() {
+    const strip = document.getElementById("statusStrip");
+    document.getElementById("btnSave").classList.toggle("dirty", state.dirty && state.profiles.length > 0);
+    strip.hidden = !state.profiles.length;
+    strip.className = "offline-strip";
+    if (!state.profiles.length) return;
+
+    if (storageFull) {
+      strip.classList.add("state-dirty");
+      strip.innerHTML = `<span>⚠️ <strong>Browser backup isn't working.</strong> Save a file so nothing is lost.</span>
+        <button type="button" class="link-save-inline" onclick="saveSession()">Save now</button>`;
+    } else if (state.dirty) {
+      strip.classList.add("state-dirty");
+      strip.innerHTML = `<span>● <strong>Unsaved changes</strong></span>
+        <button type="button" class="link-save-inline" onclick="saveSession()">Save now</button>`;
+    } else {
+      strip.classList.add("state-saved");
+      const when = state.lastSavedAt ? new Date(state.lastSavedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      strip.innerHTML = `<span>✓ <strong>All saved</strong>${when ? " • " + escapeHtml(when) : ""}</span>`;
+    }
+  }
+
+  function render() {
+    renderStatus();
+    const active = getActiveProfile();
+    const has = !!active;
+
+    document.getElementById("welcome").hidden = has;
+    ["profilesStrip", "studentBanner", "composerCard", "feedHeader", "speciesList"].forEach(id => {
+      document.getElementById(id).hidden = !has;
+    });
+    if (!has) return;
+    state.activeProfileId = active.id;
+
+    // Profile pills
+    document.getElementById("profilesStrip").innerHTML = state.profiles.map(p => {
+      const av = p.photo ? `<img src="${p.photo}" alt="">` : escapeHtml(p.emoji);
+      return `<div class="profile-pill ${p.id === active.id ? "active" : ""}" onclick="switchProfile('${p.id}')">
+        <div class="pill-avatar" style="background:${p.color}">${av}</div>
+        <span class="pill-name">${escapeHtml(p.name)}</span>
+        <span class="pill-count">${p.entries.length}</span>
+      </div>`;
+    }).join("") + `<button type="button" class="btn-new-student" onclick="openInlineProfileDrawer('create')">＋ New Profile</button>`;
+
+    // Banner + drawer
+    const bannerAvatar = active.photo ? `<img src="${active.photo}" alt="">` : escapeHtml(active.emoji);
+    const previewHtml = draftProfPhoto ? `<img src="${draftProfPhoto}" alt="Profile preview">` : escapeHtml(draftEmoji);
+    const badges = [["🦉", "#15803d"], ["🦋", "#0369a1"], ["🐢", "#b45309"], ["🌺", "#be123c"], ["🦊", "#c2410c"], ["🌿", "#0f766e"]];
+    const isEdit = profileDrawerMode === "edit";
+
+    document.getElementById("studentBanner").innerHTML = `
+      <div class="student-top-row">
+        <div class="student-left">
+          <div class="student-photo-box" onclick="openInlineProfileDrawer('edit')" style="background:${active.color}22; border:2px solid ${active.color}; color:${active.color};" title="Change profile picture">
+            ${bannerAvatar}<span class="photo-cam-badge">📷</span>
+          </div>
+          <div class="student-details">
+            <h2>${escapeHtml(active.name)}</h2>
+            ${active.bio ? `<p>${escapeHtml(active.bio)}</p>` : ""}
+            <button type="button" class="btn-toggle-profile-edit" onclick="toggleInlineProfileDrawer('edit')">
+              ${profileDrawerOpen && isEdit ? "▲ Close" : "✏️ Edit profile"}
+            </button>
+          </div>
+        </div>
+        <div class="student-stats">
+          <div class="stat-number">${active.entries.length}</div>
+          <div class="stat-label">Sightings</div>
+        </div>
+      </div>
+
+      <div class="inline-profile-drawer ${profileDrawerOpen ? "open" : ""}" id="inlineProfileDrawer">
+        <div class="drawer-title-row">
+          <h4>${isEdit ? "✏️ Edit Profile &amp; Picture" : "🌱 Create New Profile"}</h4>
+          <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.76rem;" onclick="closeInlineProfileDrawer()">Close</button>
+        </div>
+        <form class="profile-edit-grid" onsubmit="handleSaveProfile(event)">
+          <div class="photo-upload-box">
+            <div class="prof-preview-circle" style="background:${draftColor}">${previewHtml}</div>
+            <div style="flex:1;min-width:0;">
+              <label style="font-size:0.8rem;font-weight:800;color:var(--forest-900);display:block;margin-bottom:4px;">📸 Add / Change Profile Picture</label>
+              <input type="file" accept="image/*" onchange="handleProfilePhotoSelect(event)" style="font-size:0.82rem;padding:6px;width:100%;">
+              ${draftProfPhoto ? `<button type="button" class="btn-danger-text" onclick="removeDraftProfilePhoto()">✕ Remove picture &amp; use badge</button>` : ""}
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:800;color:var(--muted);">Or choose a field badge</label>
+            <div class="badge-grid">
+              ${badges.map(b => `<button type="button" class="badge-btn ${!draftProfPhoto && draftEmoji === b[0] ? "selected" : ""}" onclick="selectDraftBadge('${b[0]}','${b[1]}')">${b[0]}</button>`).join("")}
+            </div>
+          </div>
+          <div class="form-pair-grid">
+            <div>
+              <label style="font-size:0.78rem;font-weight:800;color:var(--forest-900);display:block;margin-bottom:4px;">Name *</label>
+              <input type="text" id="inlineProfName" value="${escapeHtml(draftName)}" oninput="draftName=this.value" placeholder="Your name" required maxlength="60">
+            </div>
+            <div>
+              <label style="font-size:0.78rem;font-weight:800;color:var(--forest-900);display:block;margin-bottom:4px;">Place or note <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+              <input type="text" id="inlineProfBio" value="${escapeHtml(draftBio)}" oninput="draftBio=this.value" placeholder="e.g., Home garden" maxlength="100">
+            </div>
+          </div>
+          <div class="drawer-actions">
+            <button type="submit" class="btn-primary" style="flex:1;">${isEdit ? "Save Profile Changes" : "Create Profile"}</button>
+            <button type="button" class="btn-secondary" onclick="closeInlineProfileDrawer()">Cancel</button>
+          </div>
+          ${isEdit && state.profiles.length > 0 ? `<div style="text-align:right;"><button type="button" class="btn-danger-text ${armedStudentDelete ? "armed" : ""}" onclick="handleDeleteStudent()">${armedStudentDelete ? "Tap again to delete profile &amp; all sightings" : "🗑 Delete profile"}</button></div>` : ""}
+        </form>
+      </div>`;
+
+    // Feed
+    const sb = document.getElementById("searchBox");
+    sb.hidden = active.entries.length < 4;
+    const q = sb.hidden ? "" : searchQuery.trim().toLowerCase();
+    document.getElementById("feedHeading").textContent = `${active.name}'s Sightings`;
+    const list = document.getElementById("speciesList");
+    if (!active.entries.length) {
+      list.innerHTML = `<div class="empty-box"><div style="font-size:40px;margin-bottom:8px;">🌿</div>
+        <strong style="font-size:1.05rem;color:var(--ink);">No sightings logged by ${escapeHtml(active.name)} yet</strong>
+        <p style="font-size:0.88rem;margin-top:6px;">Use <b>Log New Field Sighting</b> above to add your first one.</p></div>`;
+      return;
+    }
+
+    const shown = active.entries.map((item, idx) => ({ item, idx }))
+      .sort((x, y) => String(y.item.datetime || "").localeCompare(String(x.item.datetime || "")) || x.idx - y.idx)
+      .filter(({ item }) => !q || [item.species, item.observation, item.habitat, item.behavior].join(" ").toLowerCase().includes(q));
+    if (!shown.length) { list.innerHTML = `<div class="empty-box">No sightings match “${escapeHtml(searchQuery)}”.</div>`; return; }
+    list.innerHTML = shown.map(({ item, idx }) => {
+      const imgSrc = item.image || createDetailedNatureSVG(item.species);
+      const badge = item.mediaType === "photo" ? "📸 Field Photo" : item.mediaType === "sketch" ? "✏️ Hand Sketch" : "🎨 Auto Illustration";
+      const armed = armedDeleteId === item.id;
+      return `
+        <article class="obs-card">
+          <div class="card-media">
+            <img src="${imgSrc}" alt="${escapeHtml(item.species)}">
+            <span class="media-type-pill">${badge}</span>
+            <button type="button" class="btn-edit-inline" onclick="startEditEntry('${item.id}')">✏️ Edit</button>
+            <button type="button" class="btn-delete-inline ${armed ? "armed" : ""}" onclick="handleTwoTapDelete('${item.id}')">${armed ? "Confirm Delete?" : "🗑 Delete"}</button>
+          </div>
+          <div class="card-worksheet">
+            <div class="q-block q1-box"><div class="q-header"><span class="q-num">Q1</span><span class="q-prompt">What species did you spot?</span></div>
+              <div class="q-answer">${escapeHtml(item.species)}</div></div>
+            <div class="q-pair">
+              <div class="q-block q2-box"><div class="q-header"><span class="q-num">Q2</span><span class="q-prompt">When did you observe it?</span></div>
+                <div class="q-answer">📅 ${escapeHtml(formatDisplayDate(item.datetime))}</div></div>
+              <div class="q-block q3-box"><div class="q-header"><span class="q-num">Q3</span><span class="q-prompt">What was it doing?</span></div>
+                <div class="q-answer">${escapeHtml(item.behavior)}</div></div>
+            </div>
+            <div class="q-block q4-box"><div class="q-header"><span class="q-num">Q4</span><span class="q-prompt">What did you notice closely?</span></div>
+              <div class="q-answer">“${escapeHtml(item.observation)}”</div></div>
+            <div class="q-block q5-box"><div class="q-header"><span class="q-num">Q5</span><span class="q-prompt">Where &amp; how was the weather?</span></div>
+              <div class="q-answer">📍 ${escapeHtml(item.habitat)}</div></div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  /* ================= PROFILES ================= */
+  function switchProfile(id) {
+    state.activeProfileId = id;
+    profileDrawerOpen = false; armedDeleteId = null; armedStudentDelete = false;
+    searchQuery = ""; document.getElementById("searchBox").value = "";
+    if (editingEntryId) resetComposer();
+    persist(); render();
+  }
+
+  function openInlineProfileDrawer(mode) {
+    profileDrawerMode = mode; profileDrawerOpen = true; armedStudentDelete = false;
+    const a = getActiveProfile();
+    if (mode === "edit" && a) {
+      draftProfPhoto = a.photo || ""; draftEmoji = a.emoji; draftColor = a.color; draftName = a.name; draftBio = a.bio;
+    } else {
+      draftProfPhoto = ""; draftEmoji = "🦉"; draftColor = "#15803d"; draftName = ""; draftBio = "";
+    }
+    render();
+    const d = document.getElementById("inlineProfileDrawer");
+    if (d) d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function toggleInlineProfileDrawer(mode) {
+    if (profileDrawerOpen && profileDrawerMode === mode) closeInlineProfileDrawer();
+    else openInlineProfileDrawer(mode);
+  }
+  function closeInlineProfileDrawer() { profileDrawerOpen = false; armedStudentDelete = false; render(); }
+  function selectDraftBadge(emoji, color) { draftEmoji = emoji; draftColor = color; draftProfPhoto = ""; render(); }
+  function removeDraftProfilePhoto() { draftProfPhoto = ""; render(); }
+
+  function handleProfilePhotoSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    compressImageFile(file, 260, dataUrl => { draftProfPhoto = dataUrl; render(); showToast("Picture ready — tap Save"); });
+  }
+
+  function handleSaveProfile(event) {
+    event.preventDefault();
+    const name = draftName.trim(), bio = draftBio.trim();
+    if (!name) return;
+    if (profileDrawerMode === "edit") {
+      const a = getActiveProfile();
+      Object.assign(a, { name, bio, photo: draftProfPhoto, emoji: draftEmoji, color: draftColor, updatedAt: new Date().toISOString() });
+      showToast("Updated " + name);
+    } else {
+      const p = { id: newId("prof"), name, bio, photo: draftProfPhoto, emoji: draftEmoji, color: draftColor, updatedAt: new Date().toISOString(), entries: [] };
+      state.profiles.push(p); state.activeProfileId = p.id;
+      showToast("Added profile: " + name);
+    }
+    profileDrawerOpen = false;
+    markDirty(); render();
+  }
+
+  function handleFirstProfile(event) {
+    event.preventDefault();
+    const name = document.getElementById("firstName").value.trim();
+    if (!name) return;
+    const p = { id: newId("prof"), name, bio: "", photo: "", emoji: "🦉", color: "#15803d", updatedAt: new Date().toISOString(), entries: [] };
+    state.profiles.push(p); state.activeProfileId = p.id;
+    markDirty(); render();
+    showToast("Welcome, " + name + "!");
+  }
+
+  function handleDeleteStudent() {
+    if (!armedStudentDelete) {
+      armedStudentDelete = true; render();
+      clearTimeout(armedStudentTimer);
+      armedStudentTimer = setTimeout(() => { armedStudentDelete = false; render(); }, 3500);
+      return;
+    }
+    clearTimeout(armedStudentTimer); armedStudentDelete = false;
+    const a = getActiveProfile();
+    state.removed.profiles.push(a.id);
+    state.profiles = state.profiles.filter(p => p.id !== a.id);
+    state.activeProfileId = state.profiles[0] ? state.profiles[0].id : null;
+    profileDrawerOpen = false;
+    markDirty(); render();
+    showToast("Profile deleted");
+  }
+
+  /* ================= COMPOSER ================= */
+  function toggleComposer() {
+    composerOpen = !composerOpen;
+    document.getElementById("composerBody").classList.toggle("collapsed", !composerOpen);
+    document.getElementById("composerToggleIcon").textContent = composerOpen ? "−" : "＋";
+    document.getElementById("composerToggleText").textContent = composerOpen ? "Hide Form" : "Open Form";
+    if (composerOpen && currentMediaMode === "sketch") resizeSketchCanvas();
+  }
+
+  function setMediaMode(mode) {
+    currentMediaMode = mode;
+    document.querySelectorAll(".media-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+    document.querySelectorAll(".media-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + mode));
+    if (mode === "sketch") resizeSketchCanvas();
+  }
+
+  function compressImageFile(file, maxDim, callback) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const cx = canvas.getContext("2d");
+        cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, canvas.width, canvas.height);   // PNG transparency → white, not black
+        cx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => showToast("Couldn't read that image");
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleEntryPhotoSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    compressImageFile(file, 760, dataUrl => {
+      uploadedEntryBase64 = dataUrl;
+      const prev = document.getElementById("entryPhotoPreview");
+      prev.src = dataUrl; prev.style.display = "block";
+      document.getElementById("photoPrompt").style.display = "none";
+    });
+  }
+
+  function setupSketchPad() {
+    const canvas = document.getElementById("fieldCanvas");
+    sketchCtx = canvas.getContext("2d");
+    document.querySelectorAll("#swatchGroup .swatch").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#swatchGroup .swatch").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active"); brushColor = btn.dataset.color;
+      });
+    });
+    const pos = e => {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+    };
+    canvas.addEventListener("pointerdown", e => {
+      canvas.setPointerCapture(e.pointerId);
+      isDrawing = true; hasSketched = true;
+      const p = pos(e);
+      sketchCtx.beginPath(); sketchCtx.moveTo(p.x, p.y);
+      sketchCtx.lineTo(p.x + 0.1, p.y + 0.1);
+      sketchCtx.strokeStyle = brushColor;
+      sketchCtx.lineWidth = 3.5 * (canvas.width / canvas.getBoundingClientRect().width);
+      sketchCtx.lineCap = "round"; sketchCtx.lineJoin = "round"; sketchCtx.stroke();
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!isDrawing) return;
+      const p = pos(e); sketchCtx.lineTo(p.x, p.y); sketchCtx.stroke();
+    });
+    const end = () => { isDrawing = false; };
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+  }
+
+  function resizeSketchCanvas() {
+    const canvas = document.getElementById("fieldCanvas");
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width * dpr), h = Math.round(185 * dpr);
+    if (canvas.width === w && canvas.height === h) return;   // same size → keep the drawing when switching tabs
+    canvas.width = w; canvas.height = h;
+    clearSketchPad();
+  }
+
+  function clearSketchPad() {
+    const canvas = document.getElementById("fieldCanvas");
+    sketchCtx.fillStyle = "#fffef9";
+    sketchCtx.fillRect(0, 0, canvas.width, canvas.height);
+    hasSketched = false;
+  }
+
+  function updateComposerUI() {
+    const editing = !!editingEntryId;
+    document.getElementById("composerTitle").textContent = editing ? "Edit Sighting" : "Log New Field Sighting";
+    document.getElementById("entrySubmit").textContent = editing ? "✓ Update Sighting" : "＋ Save Observation to Journal";
+    document.getElementById("entryCancel").hidden = !editing;
+    document.getElementById("editNote").hidden = !editing;
+  }
+
+  function resetComposer() {
+    document.getElementById("entryForm").reset();
+    uploadedEntryBase64 = ""; editingEntryId = null;
+    clearSketchPad();
+    const prev = document.getElementById("entryPhotoPreview");
+    prev.style.display = "none"; prev.removeAttribute("src");
+    document.getElementById("photoPrompt").style.display = "block";
+    setMediaMode("auto");
+    setDefaultComposerDateTime();
+    updateComposerUI();
+  }
+
+  function startEditEntry(id) {
+    const a = getActiveProfile();
+    const e = a && a.entries.find(x => x.id === id);
+    if (!e) return;
+    resetComposer();
+    editingEntryId = id;
+    document.getElementById("q1Species").value = e.species;
+    document.getElementById("q2DateTime").value = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(e.datetime) ? e.datetime.slice(0, 16) : "";
+    const sel = document.getElementById("q3Behavior");
+    if (![...sel.options].some(o => o.value === e.behavior)) sel.add(new Option(e.behavior, e.behavior));
+    sel.value = e.behavior;
+    document.getElementById("q4Observation").value = e.observation;
+    document.getElementById("q5Habitat").value = e.habitat;
+    if (!composerOpen) toggleComposer();
+    updateComposerUI();
+    document.getElementById("composerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEdit() { resetComposer(); }
+
+  function handleSaveEntry(event) {
+    event.preventDefault();
+    const active = getActiveProfile();
+    if (!active) return;
+
+    let image = "", mediaType = "drawing";
+    if (currentMediaMode === "photo" && uploadedEntryBase64) { image = uploadedEntryBase64; mediaType = "photo"; }
+    else if (currentMediaMode === "sketch" && hasSketched) {
+      image = document.getElementById("fieldCanvas").toDataURL("image/jpeg", 0.85); mediaType = "sketch";
+    }
+    const fields = {
+      species: document.getElementById("q1Species").value.trim(),
+      datetime: document.getElementById("q2DateTime").value,
+      behavior: document.getElementById("q3Behavior").value,
+      observation: document.getElementById("q4Observation").value.trim(),
+      habitat: document.getElementById("q5Habitat").value.trim()
+    };
+
+    if (!fields.species || !fields.observation || !fields.habitat) {
+      showToast("Please fill Q1, Q4 and Q5 (spaces alone don't count)"); return;
+    }
+    const existing = editingEntryId && active.entries.find(x => x.id === editingEntryId);
+    if (!existing) {
+      if (currentMediaMode === "photo" && !image) { showToast("Pick a photo first — or switch to Auto Drawing"); return; }
+      if (currentMediaMode === "sketch" && !image) { showToast("Draw something first — or switch to Auto Drawing"); return; }
+    }
+    if (existing) {
+      Object.assign(existing, fields, { updatedAt: new Date().toISOString() });
+      if (image) { existing.image = image; existing.mediaType = mediaType; }
+      markDirty(); resetComposer(); render();
+      showToast("Sighting updated");
+      return;
+    }
+    active.entries.unshift({ id: newId("ent"), ...fields, image, mediaType, updatedAt: new Date().toISOString() });
+    markDirty(); resetComposer(); render();
+    showToast("Sighting added");
+  }
+
+  function handleTwoTapDelete(entryId) {
+    if (armedDeleteId === entryId) {
+      clearTimeout(armedDeleteTimer); armedDeleteId = null;
+      const a = getActiveProfile();
+      state.removed.entries.push(entryId);
+      a.entries = a.entries.filter(e => e.id !== entryId);
+      if (editingEntryId === entryId) resetComposer();
+      markDirty(); render(); showToast("Sighting deleted");
+    } else {
+      armedDeleteId = entryId; render();
+      clearTimeout(armedDeleteTimer);
+      armedDeleteTimer = setTimeout(() => { armedDeleteId = null; render(); }, 3200);
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  window.addEventListener("load", init);
+
+</script>
+</body></html>
